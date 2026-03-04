@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const FEATURES = [
   {
@@ -27,6 +27,86 @@ const FEATURES = [
   },
 ];
 
+
+function ParticleCanvas() {
+  const canvasRef = useRef(null);
+  const mouseRef = useRef({ x: -1000, y: -1000 });
+  const particlesRef = useRef([]);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    particlesRef.current = Array.from({ length: 400 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+      r: Math.random() * 1.1 + 0.3,
+      opacity: Math.random() * 0.28 + 0.04,
+    }));
+
+    const handleMouse = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('mousemove', handleMouse);
+
+    const animate = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const { x: mx, y: my } = mouseRef.current;
+      const RADIUS = 150;
+      const FORCE = 0.011;
+
+      for (const p of particlesRef.current) {
+        const dx = p.x - mx;
+        const dy = p.y - my;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < RADIUS && dist > 0) {
+          const factor = (RADIUS - dist) / RADIUS;
+          p.vx += (dx / dist) * factor * FORCE;
+          p.vy += (dy / dist) * factor * FORCE;
+        }
+        p.vx += (Math.random() - 0.5) * 0.006;
+        p.vy += (Math.random() - 0.5) * 0.006;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(110, 125, 255, ${p.opacity})`;
+        ctx.fill();
+      }
+
+      rafRef.current = requestAnimationFrame(animate);
+    };
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', handleMouse);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="particle-canvas" />;
+}
 
 function handleDownload() {
   const a = document.createElement('a');
@@ -184,18 +264,9 @@ function FeatureList() {
 export default function App() {
   return (
     <>
-      <div className="bg-blobs">
-        <div className="blob blob-blue" />
-        <div className="blob blob-purple" />
-        <div className="blob blob-pink" />
-      </div>
+      <ParticleCanvas />
 
       <div className="embed-modal">
-        {/* Header */}
-        <div className="modal-titlebar">
-          <span className="modal-title">Webflow Custom Code</span>
-        </div>
-
         {/* Content */}
         <div className="card-content">
           <InnerTerminal />

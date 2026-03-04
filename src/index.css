@@ -15,40 +15,12 @@ body {
   overflow-x: hidden;
 }
 
-/* ── Ambient background blobs ── */
-.bg-blobs {
+/* ── Particle canvas ── */
+.particle-canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-}
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(72px);
-}
-.blob-blue {
-  width: 600px;
-  height: 420px;
-  background: rgba(18, 36, 110, 0.45);
-  top: -80px;
-  left: 40%;
-  transform: translateX(-50%);
-}
-.blob-purple {
-  width: 560px;
-  height: 460px;
-  background: rgba(12, 28, 90, 0.38);
-  top: 35%;
-  left: 18%;
-}
-.blob-pink {
-  width: 420px;
-  height: 340px;
-  background: rgba(22, 42, 130, 0.3);
-  bottom: 5%;
-  right: 10%;
 }
 
 /* ── Glass card ── */
@@ -314,10 +286,5 @@ body {
   }
   .inner-filename {
     display: none;
-  }
-  .modal-actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
   }
 }
